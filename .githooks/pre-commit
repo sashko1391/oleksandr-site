@@ -1,0 +1,5 @@
+#!/bin/sh
+# Контракт роботи (C6): перевірка секретів у staged-змінах (fail-closed), далі глобальний хук, якщо є.
+python3 -I "$HOME/.claude/scripts/secret-scan.py" || exit 1
+if [ -x "$HOME/.git-hooks/pre-commit" ]; then exec "$HOME/.git-hooks/pre-commit"; fi
+exit 0

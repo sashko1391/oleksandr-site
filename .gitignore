@@ -25,3 +25,6 @@ patreon-auth.json
 
 # announce state (which posts already went to the channel) — machine-local
 .announce-state.json
+
+# parallel sessions (contract: «Паралельні сесії»)
+.worktrees/

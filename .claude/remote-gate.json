@@ -1,0 +1,114 @@
+{
+  "git": {
+    "remotes": [
+      "origin"
+    ],
+    "branches": [
+      "main"
+    ],
+    "push": "ask"
+  },
+  "ask_env": [
+    "*_ALLOW_REMOTE"
+  ],
+  "wrappers": [
+    {
+      "cmd": [
+        "vercel"
+      ],
+      "read_only": [
+        "ls",
+        "list",
+        "inspect",
+        "logs",
+        "whoami",
+        "help",
+        "pull",
+        "login",
+        "switch",
+        "env ls",
+        "env pull",
+        "env list",
+        "domains ls",
+        "domains inspect",
+        "domains list",
+        "alias ls",
+        "dns ls",
+        "dns list",
+        "dns inspect",
+        "project ls",
+        "project list",
+        "project inspect",
+        "projects ls",
+        "projects list",
+        "projects inspect",
+        "certs ls",
+        "teams ls",
+        "teams list"
+      ],
+      "ask_flags": [
+        "--environment",
+        "--prod"
+      ]
+    }
+  ],
+  "deny_commands": [
+    [
+      "vercel",
+      "dns"
+    ],
+    [
+      "vercel",
+      "domains"
+    ],
+    [
+      "vercel",
+      "project",
+      "create"
+    ],
+    [
+      "vercel",
+      "projects",
+      "create"
+    ],
+    [
+      "vercel",
+      "teams",
+      "create"
+    ]
+  ],
+  "ask_commands": [
+    [
+      "npm",
+      "run",
+      "announce"
+    ],
+    [
+      "npm",
+      "run",
+      "register:post"
+    ],
+    [
+      "node",
+      "scripts/announce.mjs"
+    ],
+    [
+      "node",
+      "scripts/register-post.mjs"
+    ],
+    [
+      "bash",
+      "scripts/indexnow.sh"
+    ],
+    [
+      "scripts/indexnow.sh"
+    ]
+  ],
+  "mcp_deny": [
+    "^mcp__claude_ai_Vercel__(create_record|update_record|replace_domain_dns_records|replace_domains_by_domain_records|buy_domain|buy_domains|buy_single_domain|purchase_vercel_domain|create_or_transfer_domain|add_project_domain|verify_project_domain|buy_addon|buy_credits|buy_credits_endpoint|buy_pro|purchase_vercel_product|get_project_env|get_shared_env_var)$"
+  ],
+  "mcp_ask": [
+    "^mcp__claude_ai_Vercel__(?!(list_|get_|search_|count_|aggregate_|web_fetch_|read_|filter_|status$|quick_status$|git_namespaces$|artifact_query$)).*",
+    "^mcp__claude_ai_Supabase__(apply_migration|execute_sql|deploy_edge_function|create_.*|delete_.*|merge_branch|reset_branch|rebase_branch|pause_project|restore_project)$"
+  ]
+}

@@ -1,8 +1,23 @@
 # AGENTS.md — parkinsandr.tech
 
 > Спільні правила проєкту для всіх AI-агентів (Claude Code, Codex тощо) — **source of truth**.
+> **Перед роботою прочитай `doc/STATE.md`** — що зараз у роботі, які проблеми відкриті, що заблоковано.
 > `CLAUDE.md` лише імпортує цей файл і додає Claude-специфічне. Змінювати обидва — одним комітом.
 > Позначки правил: `[enforced: <механізм>]` — порушення ловить тест/скрипт; `[advisory]` — перевіряється людиною/рев'ю.
+
+## Контракт роботи
+
+Стандарт — `~/Dashboard/prompts/repo_contract.md`; перевірка — `python3 -I ~/.claude/scripts/repo-contract-check.py --only oleksandr-site`.
+
+- **Коміт:** `on-request` — лише на явне прохання власника («коміт»), лише свої шляхи: `git commit -- <шляхи>`, один логічний change — один коміт, `type(scope): summary`.
+- **Пуш:** `on-command` — лише на «пуш» власника: `git push origin main` = прод-деплой (Vercel збирає `main` сам). Force-push, інші remote і гілки відхиляє шлюз (`.claude/remote-gate.json`).
+- **Перевірка:** `npm test` (vitest) зелений до коміту; зміни CSP чи `vercel.json` — ще `npm run check:csp -- --local`, лід-форм — `npm run smoke:forms`; секрети ловить pre-commit (`.githooks/pre-commit` → `secret-scan.py`). Репо публічне — правило 9.
+- **Рев'ю:** критерії рецензента — `REVIEW.md`; рівень (документи / дрібне / звичайне / критичне) — за `~/Dashboard/prompts/repo_contract.md`, розділ 3, не питати, а казати, який застосовано; критичне тут — `api/`, `lib/`, `db/*.sql`, розсилка (`announce`), `vercel.json` (CSP, редиректи). Codex `gpt-6.2-sol`; спірне вирішує доказ (тест, документація), не згода моделей; Gemini — лише дорадчо, рішення за Claude, незгоду — власнику.
+- **Лише людина:** DNS і домен (реєстратор, Vercel → Domains), оплати й білінг (Vercel, Supabase, Resend, Upstash, Cloudflare), доступи до акаунтів (GSC, GA4, Clarity, Patreon, бот і канал Telegram), Cloudflare Worker заявок (код не в репо), листи й повідомлення людям, публікація текстів від імені власника.
+- **Після «так»:** міграції в прод (`db/*.sql`, порядок — `db/README.md`), записи в прод-БД (`npm run register:post` без `--dry`), анонс (`npm run announce` без `--dry` — шле в Telegram-канал і листи підписникам), `scripts/indexnow.sh`, змінні й деплой Vercel, нова залежність.
+- **Паралельні сесії:** worktree — `.worktrees/`; перед комітом `git diff --cached --name-only` і `git log --oneline -3` — чужий staged або свіжий чужий коміт: не комітити, сказати власнику; пуш штовхає й чужі незапушені коміти — казати про це.
+- **Статті:** за `~/Dashboard/prompts/article_pipeline.md` — рівень за §2, артефакти в `doc/content/<slug>/`; `/article <тема>`. Рубрика Паркінсон — ще `doc/PARKINSON_EDITORIAL_POLICY.md` (правило 7).
+- **SEO:** за `~/Dashboard/prompts/seo_standard.md` (GEO — «AI Readiness», Україна — «Україна: пошук і ШІ», YMYL — «Trust Signals Hierarchy») і `coding_specs.md`; у репо — лише винятки з посиланням на розділ стандарту (розділ «Schema і SEO/GEO» нижче); нових `FAQPage`/`HowTo` і `llms.txt` не додавати.
 
 ## Проєкт
 Особистий сайт Олександра Кравченка — автора і розробника: щоденник, програмування, творчість (оповідання, музика,
@@ -72,7 +87,7 @@
 8. **Одна велика зміна за раз;** перевірки після змін — функціональні (обсяги трафіку замалі для статистики). `[advisory]`
 9. **Репо публічне:** у репо, комітах і PR — жодних сирих метрик, фінансових, юридичних чи особистих деталей; сирі
    дані — лише в gitignored `doc/baseline/`. `[advisory — перевір diff перед комітом]`
-10. **Коміт і push — лише на явне прохання власника** («коміт» / «пуш»). `[advisory]`
+10. **Коміт і пуш — за «Контракт роботи»** вище. `[enforced: шлюз remote-write-gate для пушу]`
 11. **Бекенд коментарів і скрипти змінюються разом із тестами;** `npm test` зелений до коміту.
     `[enforced: npm test — 30 файлів, 529 тестів: handlers, security, schema, feed, email, policy, links,
     internal-links, lead-forms, prices, testimonials, claims, faq-schema, images, hubs, nav, homepage,
@@ -107,64 +122,9 @@
     `[enforced: tests/prices.test.js, tests/testimonials.test.js, tests/claims.test.js, tests/faq-schema.test.js,
     tests/images.test.js; /services/ — tests/services-page.test.js]`
 
-## Структура (2026-09)
-```
-public/
-├── index.html            ← головна: особиста (Ф3) — інтро + свіжі пости 4 розділів + один блок про роботу
-├── 404.html (noindex) · robots.txt · sitemap.xml (67 URL) · feed.xml (RSS усього сайту)
-├── journal/              ← «Журнал»: index (стрічка всіх 25 постів + фільтр жанрів, посилання на хаби)
-├── journal/{slug}/       ← 25 постів: есеї, оповідання, пісні, щоденник, подорожі, рубрика Паркінсон
-├── journal/vidbiy/{part}/ ← 5 сторінок повісті «Відбій»: largo, andante, allegro, presto, koda
-├── parkinson/            ← хаб рубрики (Ф2) + `redaktsiina-polityka/` — редполітика рубрики
-├── code/ · creative/     ← хаби «Код» і «Творчість» (Ф2)
-├── blog/                 ← архів усіх статей (Ф2, не в меню)
-├── blog/{slug}/          ← 14 статей: 6 для замовників, devlog-и, AI/SEO-кейси, кейс доставки, пілот «Взаємодопомога»
-├── services/             ← хаб `/services/` (Ф1: послуги, кейси, ціни, FAQ, форма `#contact`)
-├── services/{slug}/      ← 6 лендингів: nextjs, landing, internet-magazyn, ai, redesign, kyiv
-├── projects/{slug}/      ← 6 кейсів
-├── pricing/ · pro-mene/ (author page) · privacy/
-├── {parkinson,code,creative,journal}/feed.xml ← фіди розділів (Ф4)
-├── js/comments.v2.js · js/lead-form.v1.js · js/subscribe.v2.js · fonts/ (woff2) · images/ (WebP + JPG)
-api/ (7 функцій) · lib/ (7 модулів) · scripts/ (14) · tests/ (30 файлів, 529 тестів) · db/ (міграції + `README.md`) · doc/
-```
-Індексів `/projects/` і `/blog/` немає; кейси й статті для замовників зібрано на `/services/`.
-
-## Скрипти
-- `node scripts/build-feed.mjs` — регенерує `public/feed.xml` + фіди розділів `public/{parkinson,code,creative,journal}/feed.xml`
-- `npm run announce -- <розділ/slug> [--dry] [--only=tg|feed|email] [--force] [--note "…"]` — публікація поста:
-  фіди + пост у Telegram-канал (`@parkinsandr`) + лист підписникам розділу. Секрети — з gitignored `.env`
-  (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL_ID`, а для листів ще `DATABASE_URL`, `RESEND_API_KEY`,
-  `EMAIL_HASH_SECRET`); стан Telegram — у gitignored `.announce-state.json`, стан листів — у таблиці
-  `announcement_deliveries` по кожному отримувачу; невідомий прапорець зупиняє прогін; `--dry` нічого не шле
-- `node scripts/inject-rss.mjs` — RSS `<link>` у `<head>`: загальний на всіх сторінках, крім 404; фід розділу —
-  першим на хабі розділу та на його постах (ідемпотентно)
-- `node scripts/inject-comments.mjs` — блок коментарів у journal + blog (ідемпотентно)
-- `node scripts/inject-nav.mjs [--check]` — наскрізне меню на всіх сторінках (ідемпотентно; 404 не чіпає)
-- `npm run check:links [-- --phase <name>]` — валідатор посилань (цілісність + політика фази, зараз `f2-done`);
-  `--phase` — прогін іншої фази: показує, що ще треба перепривʼязати
-- `node scripts/repoint-anchors.mjs [--phase f1|f2|f3] [--dry]` — міграції посилань: Ф1 (якорі головної),
-  Ф2 (breadcrumbs → хаби), Ф3 (перейменування розділу в breadcrumbs) — усі виконані. План → перевірка
-  (лічильники, семантичний diff JSON-LD, валідатор) → запис; якщо перевірка не пройшла, не пишеться нічого
-  (сам запис файлів — послідовний, без відкату вже записаних). Ідемпотентні: повторний прогін — 0 змін
-- `npm run smoke:forms [-- --screenshots <dir>]` — браузерний smoke всіх 7 лід-форм: успіх, відмова воркера,
-  без JavaScript + специфіка `/services/` + форма коментарів на пості (слеш в API, таймаут, збій і відновлення
-  Turnstile). Playwright + системний Chrome; воркер, API коментарів і Turnstile підмінено; не входить у `npm test`
-- `npm run check:csp [-- --local | --base <url> | --only <path>]` — браузерна перевірка CSP: усі сторінки sitemap
-  і реальна 404, коментарі й підписка з Turnstile, відео-фасад, лід-форма; падає на будь-якому порушенні чи зламаному
-  заголовку, а також коли інтеграція сторінки (GA, Clarity, Plausible, Turnstile, YouTube, форма) так і не відпрацювала.
-  Маяки, воркер, плеєр YouTube і медіа підмінено вже після перевірки CSP — без хітів і заявок
-  `[enforced: tests/csp-check.test.js]`; не входить у `npm test`
-- `npm run register:post -- <розділ/slug> [--dry]` — реєструє slug у таблиці `posts` (інакше коментарі
-  віддають 404); `DATABASE_URL` — з gitignored `.env`, сторінка має існувати, повтор безпечний
-- `scripts/indexnow.sh [paths]` — IndexNow (Bing/Yandex)
-- `scripts/patreon-login.mjs`, `scripts/patreon-fetch.mjs <url>` — імпорт постів із Patreon (Playwright + системний Chrome)
-- `db/*.sql` — міграції Supabase; порядок відтворення, статус кожного файлу (Applied / Reconstructed / Pending)
-  і як застосувати на прод — у `db/README.md` `[enforced: tests/db-schema.test.js]`
-- `deploy.sh`, `update.sh` — legacy (копіювання з ~/Downloads); фактичний деплой = git push
-
 ## Чек-лист нового поста
 1. Клон наявного поста того ж розділу (inline CSS, шрифти, аналітика). Title < 60, description < 155, canonical, OG/Twitter.
-2. JSON-LD: Article (author → `/pro-mene/#author`) + BreadcrumbList; FAQPage — лише для реального видимого FAQ.
+2. JSON-LD: Article (author → `/pro-mene/#author`) + BreadcrumbList; нових FAQPage не додавати (розділ «Schema і SEO/GEO»).
 3. Коментарі: блок перед `</article>` (`inject-comments.mjs`) **+ `npm run register:post -- <розділ/slug>`**,
    інакше API 404. Скрипт не залежить від MCP-конектора: бере `DATABASE_URL` з `.env` і спершу перевіряє, що сторінка існує.
    `[advisory — перевір GET /api/comments?slug=… → 200]`
@@ -212,46 +172,35 @@ api/ (7 функцій) · lib/ (7 модулів) · scripts/ (14) · tests/ (3
   2026-10-07 був тимчасовий 307). Перевірка: `curl -sI https://parkinsandr.tech/` → `308`.
 - Лаб-PSI цього сайту шумить (cold Vercel edge) — мірити 3–4 прогони, дивитись на медіану.
 
-## Стан SEO (2026-10, якісно — цифри в gitignored baseline)
-- **Добре:** унікальні title/description/canonical/OG; Article + BreadcrumbList з `@id`; robots.txt пускає AI-ботів;
-  sitemap повний; RSS; self-hosted шрифти; a11y (skip link, `<main>`, WCAG AA); аналітика внизу `<body>`.
-- 🔴 **Індексація:** після хабів, меню й 308-редиректів (21.09) в індексі вже більшість сайтмапа, журнал уперше
-  отримав покази й кліки (замір 2026-10-07). Поза індексом лишаються переважно сервісні лендинги, два devlog-и
-  та «Діагноз у 27»; без показів — більшість прози. Розбивка й дії — `doc/INDEXING_PLAN.md`, цифри — у
-  gitignored `doc/baseline/` (правило 9).
-- Комерційні запити не вийшли в топ-30; органіку дають особистий пост розробника (Джарвіс) і кейси за назвами клієнтів.
-- Комерційні CTA ведуть на форму `/services/#contact`, лендинги — на хаб `/services/`; «напишіть мені» в постах про
-  Паркінсон — на особистий Telegram (Ф1, крок 3). Від Ф2 жодна сторінка не залежить від якорів головної:
-  breadcrumbs ведуть на хаби (`f2-done`), тож переробка головної у Ф3 нічого не ламає.
-- **Контентні пріоритети:** 1) індексація наявного; 2) хаби розділів; 3) особистий контент першої руки;
-  4) `/services/` — переконливість для прямих відвідувачів, а не полювання на комерційні запити.
+## Schema і SEO/GEO
+Правила — `~/Dashboard/prompts/seo_standard.md`: типи schema — лише з галереї Google і для видимого контенту (SEO Guardrails,
+п. 5); GEO — «AI Readiness»; боти ШІ й вимірювання — «AI-поверхні»; Україна — «Україна: пошук і ШІ»; YMYL — «Trust Signals
+Hierarchy». Тут — лише винятки сайту (переглянуто 2026-12-16) `[advisory]`:
 
-## Schema
-| Тип сторінки | Обов'язково | Опційно |
-|---|---|---|
-| Головна | Person, WebSite, WebPage | — |
-| Хаб розділу | CollectionPage, ItemList, BreadcrumbList | FAQPage |
-| `/services/` | CollectionPage, ItemList(Service), BreadcrumbList, FAQPage, ProfessionalService (вузол тут із Ф3) | — |
-| Пост журналу / блогу | Article, BreadcrumbList | FAQPage (лише реальний FAQ) |
-| Пост про пісню чи кліп | Article + BreadcrumbList + MusicRecording або VideoObject | — |
-| Кейс | Article, BreadcrumbList | SoftwareApplication, LocalBusiness клієнта |
-| Сервісний лендинг | Service, BreadcrumbList, FAQPage | HowTo |
-| Паркінсон (YMYL) | Article + видимий дисклеймер, джерела, дата перевірки | — |
+| Тип сторінки | Schema |
+|---|---|
+| Головна | Person, WebSite, WebPage |
+| Хаб розділу | CollectionPage, ItemList, BreadcrumbList |
+| `/services/` | CollectionPage, ItemList(Service), BreadcrumbList, ProfessionalService (вузол тут із Ф3) |
+| Пост журналу / блогу | Article, BreadcrumbList; пісня чи кліп — ще MusicRecording або VideoObject |
+| Кейс | Article, BreadcrumbList; опційно SoftwareApplication, LocalBusiness клієнта |
+| Сервісний лендинг | Service, BreadcrumbList |
+| Паркінсон (YMYL) | Article + видимий дисклеймер, джерела, дата перевірки |
 
-Лише правдиві дані; `dateModified` — коли контент реально змінився; Rich Results Test після змін schema. `[advisory]`
+- Наявні вузли поза галереєю Google (Person, WebPage, CollectionPage, Service, MusicRecording) — опис сутностей через `@id`
+  (правило 3), лишаються; нові типи — лише з галереї.
+- `FAQPage`: наявні на `/services/`, лендингах і постах лишаються, доки текст = видимий FAQ (`tests/faq-schema.test.js`,
+  `tests/services-page.test.js`); нових не додавати. `HowTo` не використовувати; `llms.txt` не потрібен.
+- robots.txt пускає пошукових ботів ШІ — не блокувати. Лише правдиві дані; `dateModified` — коли контент реально змінився;
+  Rich Results Test після змін schema.
+- YMYL (Паркінсон): джерела → видимий дисклеймер → прозорість методу → зовнішні авторитетні джерела; «не замінює лікаря».
+- Метрики: індексація (Coverage) і к-сть URL з ≥ 1 показом; кліки й покази по розділах; події GA4 (`generate_lead`,
+  `contact_click`, `chat_start`, `cta_click`).
 
-## SEO/GEO-орієнтири `[advisory]`
-- **V.A.L.I.D.:** Verification (автор, credentials, реальні кейси) · Accessibility (LCP < 2.5s, INP < 200ms, CLS < 0.1) ·
-  Logic (schema з `@id`, H1→H2→H3) · Intent (тип сторінки = намір) · Depth (унікальні дані й досвід).
-- **GEO:** answer-first (2 речення на початку кожного H2); таблиці й списки; джерела, числа, цитати з атрибуцією;
-  повні назви сутностей у H1 і перших абзацах; покриття підпитань; верхні 800px — > 35% змісту, не CTA.
-- **2026:** «Getting Cited» замість «Ranking»; Core Updates придушують масовий AI-контент — пріоритет first-hand;
-  AI Overviews на ~48% запитів, CTR −34…61% — AIO і не-AIO міряти окремо; кластери — adaptive depth, кожна сторінка
-  лінкує на хаб + 2–3 сусідні; JS ≤ 300–400 KB gzipped/route.
-- **YMYL (Паркінсон):** сила trust-сигналів — джерела → видимий дисклеймер → прозорість методології → зовнішні
-  авторитетні джерела → кейси; формулювання «не замінює лікаря».
-- **Метрики:** індексація (Coverage) і к-сть URL з ≥ 1 показом; кліки/покази по розділах; події GA4
-  (`generate_lead`, `contact_click`, `chat_start`, `cta_click`); Share of Model у ChatGPT/Perplexity/Claude/Gemini.
+## Довідник — `doc/AGENTS_REFERENCE.md`
+Структура `public/` і папок коду, усі скрипти з прапорцями (`announce`, `register:post`, `check:links`, `check:csp`,
+`smoke:forms`, `repoint-anchors`, IndexNow, Patreon), стан SEO на 2026-10. Читати перед роботою зі скриптами, структурою
+сайту чи індексацією.
 
 ## Для агентів-рев'юерів
 - За замовчуванням — **лише читання**; файли не змінювати без прямого прохання.
@@ -262,9 +211,13 @@ api/ (7 функцій) · lib/ (7 модулів) · scripts/ (14) · tests/ (3
 | Файли | Статус |
 |---|---|
 | `PERSONAL_SITE_PLAN.md`, `SERVICES_HUB_PLAN.md`, `CONSISTENCY_PLAN.md`, `HUBS_PLAN.md`, `PARKINSON_EDITORIAL_POLICY.md`, `SUBSCRIPTION_PLAN.md` | див. «Плани й статус» |
-| `DEVELOPMENT_LOG.md`, `PROJECT_CONTEXT.md` | журнали (лише дописувати) |
+| `STATE.md` | 🟢 зріз моменту — **читати перед роботою**; оновлюється повним перезаписом |
+| `BACKLOG.md` | 🟢 що попереду; виконане звідси видаляється й іде в `DEVELOPMENT_LOG.md` із датою |
+| `DEVELOPMENT_LOG.md` | журнал (лише дописувати, ≤10 записів; старіші — `archive/DEVELOPMENT_LOG-2026.md`) |
+| `PROJECT_CONTEXT.md` | довідник без хронології: ідентифікатори, env, шаблони сторінок, патерни |
 | `COMMENTS_PLAN.md`, `AUDIT_FIXES_PLAN.md`, `AUTHOR_PAGE_PLAN.md`, `GETTING_CITED_ARTICLE_PLAN.md`, `TEPLIY_DVIR_CASE_PLAN.md`, `QUICKFIXES_PLAN.md`, `HOMEPAGE_B_PLAN.md`, `reviews/hub-spoke-changes.md` | ✅ виконані (історія) |
 | `SEO.md`, `PARKINSANDR_TECH_12_WEEK_ACTION_PLAN.md`, `SEED_KEYWORDS.md`, `seed-keywords-intent-map.md` | 🗄 історичні: комерційна SEO-стратегія квітня 2026 |
+| `AGENTS_REFERENCE.md` | 🟢 довідник агентів: структура, скрипти, стан SEO 2026-10 (винесено з `AGENTS.md`) |
 | `leads.csv` | шаблон обліку заявок |
 | `INDEXING_PLAN.md` | 🟢 трек індексації: зроблене 21.09, замір GSC і виправлення 07.10.2026, що міряти далі |
 | `baseline/`, `research/`, `prompts/`, `overviews/`, частина `abaic_council/` | gitignored робочі матеріали |
