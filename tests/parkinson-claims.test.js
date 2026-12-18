@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const PUBLIC = join(process.cwd(), 'public');
-const POSTS = ['diahnoz-u-27', 'rannii-parkinsonizm', 'parkinson-shcho-robyty', 'eksperyment-nad-soboyu', 'hoverla'];
+const POSTS = ['diahnoz-u-27', 'rannii-parkinsonizm', 'parkinson-shcho-robyty', 'eksperyment-nad-soboyu', 'hoverla', 'druha-sproba'];
 const html = Object.fromEntries(POSTS.map((slug) => [slug, readFileSync(join(PUBLIC, 'journal', slug, 'index.html'), 'utf8')]));
 /** The post without its corrections log: the log records past edits and may name what was removed. */
 const body = (slug) => html[slug].replace(/<section class="corrections"[\s\S]*?<\/section>/, ' ');

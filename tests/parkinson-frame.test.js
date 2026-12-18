@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const PUBLIC = join(process.cwd(), 'public');
 const SITE = 'https://www.parkinsandr.tech';
 const POLICY = '/parkinson/redaktsiina-polityka/';
-const POSTS = ['diahnoz-u-27', 'rannii-parkinsonizm', 'parkinson-shcho-robyty', 'eksperyment-nad-soboyu', 'hoverla'];
+const POSTS = ['diahnoz-u-27', 'rannii-parkinsonizm', 'parkinson-shcho-robyty', 'eksperyment-nad-soboyu', 'hoverla', 'druha-sproba'];
 
 const read = (rel) => readFileSync(join(PUBLIC, rel), 'utf8');
 const post = (slug) => read(`journal/${slug}/index.html`);
@@ -85,7 +85,7 @@ describe('Parkinson rubric — the frame', () => {
     expect(crumbs.itemListElement.map((i) => i.name)).toEqual(['Головна', 'Паркінсон', 'Редакційна політика']);
   });
 
-  it('the hub exists, lists the five posts and carries the frame and the crisis contacts', () => {
+  it('the hub exists, lists every post and carries the frame and the crisis contacts', () => {
     const hub = read('parkinson/index.html');
     expect(existsSync(join(PUBLIC, 'parkinson', 'index.html'))).toBe(true);
     for (const slug of POSTS) expect(hub, `hub is missing ${slug}`).toContain(`href="/journal/${slug}/"`);
@@ -93,7 +93,7 @@ describe('Parkinson rubric — the frame', () => {
     expect(hub).toContain('0 800 21 01 60');
     expect(hub).toContain(`href="${POLICY}"`);
     const list = ld(hub).find((n) => [].concat(n['@type']).includes('ItemList'));
-    expect(list.numberOfItems).toBe(5);
+    expect(list.numberOfItems).toBe(POSTS.length);
   });
 
   it('both new pages are in the sitemap', () => {

@@ -7,7 +7,7 @@
     <description><![CDATA[Есеї, оповідання, щоденники та статті Олександра Кравченка — розробка, життя, дорога.]]></description>
     <language>uk</language>
     <copyright>© 2026 Олександр Кравченко</copyright>
-    <lastBuildDate>Sat, 07 Nov 2026 23:26:10 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 18 Dec 2026 10:34:16 GMT</lastBuildDate>
     <image>
       <url>https://www.parkinsandr.tech/images/rss-logo.png</url>
       <title>parkinsandr.tech — журнал і не тільки</title>
@@ -15,6 +15,16 @@
       <width>144</width>
       <height>144</height>
     </image>
+    <item>
+      <title><![CDATA[Друга спроба: 106,5 кг, Паркінсон і публічна обіцянка]]></title>
+      <link>https://www.parkinsandr.tech/journal/druha-sproba/</link>
+      <guid isPermaLink="true">https://www.parkinsandr.tech/journal/druha-sproba/</guid>
+      <dc:creator><![CDATA[Олександр Кравченко]]></dc:creator>
+      <category><![CDATA[Журнал]]></category>
+      <pubDate>Fri, 18 Dec 2026 00:00:00 GMT</pubDate>
+      <description><![CDATA[Мені 35, з них вісім років — із хворобою Паркінсона. Перша обіцянка провалилася в перший же день. Друга спроба: 106,5 кг, менше алкоголю і TikTok.]]></description>
+      <enclosure url="https://www.parkinsandr.tech/images/druha-sproba/og.jpg" type="image/jpeg" length="118572"/>
+    </item>
     <item>
       <title><![CDATA[«Чисте небо»: як я зробив браузерну гру про ППО]]></title>
       <link>https://www.parkinsandr.tech/blog/chyste-nebo/</link>
@@ -304,16 +314,6 @@
       <pubDate>Wed, 08 Apr 2026 00:00:00 GMT</pubDate>
       <description><![CDATA[Мій Джарвіс у 2026 — Claude Code: веде 13 проєктів, стежить за ноутбуком, здоров'ям і списком справ. Що працює, що ні і чому я закрив власний додаток.]]></description>
       <enclosure url="https://www.parkinsandr.tech/images/preview.jpg" type="image/jpeg" length="69793"/>
-    </item>
-    <item>
-      <title><![CDATA[Devlog: Empire Online — браузерна бізнес-MMO]]></title>
-      <link>https://www.parkinsandr.tech/blog/devlog-empire-online/</link>
-      <guid isPermaLink="true">https://www.parkinsandr.tech/blog/devlog-empire-online/</guid>
-      <dc:creator><![CDATA[Олександр Кравченко]]></dc:creator>
-      <category><![CDATA[Блог]]></category>
-      <pubDate>Mon, 06 Apr 2026 00:00:00 GMT</pubDate>
-      <description><![CDATA[Як я будую мультиплеєрну бізнес-симуляцію з політикою, коаліціями та сезонами.]]></description>
-      <enclosure url="https://www.parkinsandr.tech/images/empire-online.webp" type="image/webp" length="31426"/>
     </item>
   </channel>
 </rss>
